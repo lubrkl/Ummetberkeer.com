@@ -1,0 +1,48 @@
+# ----------------------------------------------------------------------
+# | GÜVENLİK DUVARI BAŞLANGICI                                         |
+# ----------------------------------------------------------------------
+
+# 1. Dizin Listelemeyi Kapat
+# Biri "ummetberkeer.com/images/" yazdığında dosyalarını göremesin.
+Options -Indexes
+
+# 2. Sunucu Bilgilerini Gizle
+# Hackerlar sunucunun Apache sürümünü vs. öğrenemesin.
+ServerSignature Off
+
+# 3. Kritik Dosyaları Koru
+# .htaccess, .git, .env gibi yapılandırma dosyalarına erişimi engelle.
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# 4. HTTPS'e Zorla (SSL Kilidi)
+# Siteye http:// ile girenleri zorla güvenli https:// tarafına at.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# 5. PHP Hatalarını Gizle
+# Ekranda "Fatal Error in line 12..." gibi kod yollarını gösteren hatalar çıkmasın.
+# (Sadece production ortamında bu ayar yapılmalı, geliştirme bitince)
+php_flag display_errors off
+
+# ----------------------------------------------------------------------
+# | MODERN GÜVENLİK BAŞLIKLARI (SECURITY HEADERS)                      |
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # Clickjacking Koruması: Sitenin başka sitede iFrame içine gömülmesini engeller.
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # XSS Koruması: Tarayıcının XSS filtresini zorla açar.
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # MIME Type Sniffing Koruması: Dosya türlerini kandırmaya çalışanları engeller.
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Referrer Policy: Kullanıcı linke tıkladığında gereksiz veri sızdırmaz.
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
